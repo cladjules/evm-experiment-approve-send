@@ -16,13 +16,13 @@ contracts/
 │   ├── ERC1363.t.sol
 │   ├── StakingVault.sol
 │   └── interfaces/
+│       └── IERC1363.sol
 ├── 3-eip7702/            # Pattern 3: EIP-7702 EOA Delegation ⭐
 │   ├── BatchExecutor.sol      # Delegation target for batch execution
 │   ├── BatchExecutor.t.sol    # Solidity tests
 │   └── mocks/
-├── Vault.sol             # Shared vault for deposits
-├── interfaces/           # Shared interfaces
-└── mocks/                # Test mocks
+│       └── MockERC20.sol      # Test ERC20 token
+└── Vault.sol             # Shared vault for deposits
 
 test/
 ├── 1-permit/
@@ -247,14 +247,6 @@ npm test
 npx hardhat test test/1-permit/PermitERC20.test.ts
 npx hardhat test test/2-erc1363/ERC1363.test.ts
 npx hardhat test test/3-eip7702/BatchExecutor.test.ts
-
-# Run Solidity tests with Forge
-forge test
-
-# Run specific Solidity test contracts
-forge test --match-contract PermitERC20Test
-forge test --match-contract ERC1363Test
-forge test --match-contract EIP7702Test
 ```
 
 ---
@@ -410,42 +402,26 @@ test/3-eip7702/
 
 scripts/
 ├── execute-7702-batch.ts    # Execute approve + deposit batch
-├── withdraw-from-vault.ts   # Withdraw from vault
-└── setup-7702-env.sh        # Helper to setup .env after deployment
+└── withdraw-from-vault.ts   # Withdraw from vault
 
 ignition/modules/
 └── BatchExecutor.ts         # Deployment module (BatchExecutor + Vault + Token)
-```
-
-### Shared Components
-
-```
-contracts/
-├── Vault.sol                # Shared vault for deposits
-├── interfaces/              # Shared interfaces
-│   └── ITokenAsset.sol
-└── mocks/                   # Test mocks
-    ├── MockFunctionsRouter.sol
-    └── MockV3Aggregator.sol
 ```
 
 ---
 
 ## 🧪 Test Results
 
-All patterns have comprehensive test coverage with both Solidity (Forge) and TypeScript (Hardhat) tests:
+All patterns have comprehensive test coverage with TypeScript (Hardhat) tests:
 
 ```
-✅ 22 Solidity tests passing
-   - 7 Permit tests
-   - 8 ERC1363 tests
-   - 7 EIP-7702 tests
-
 ✅ 11 TypeScript tests passing
    - 3 Permit tests
    - 5 ERC1363 tests
    - 3 EIP-7702 tests
 ```
+
+**Note:** The `.t.sol` files in the contracts directories are Hardhat-compatible test contracts that can be called from the TypeScript tests, not Foundry/Forge tests.
 
 **Pattern Breakdown:**
 

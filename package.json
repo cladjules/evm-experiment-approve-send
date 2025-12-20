@@ -1,5 +1,5 @@
 {
-  "name": "evm-experiment-approve-send",
+  "name": "evm-experiment-approve-transfer",
   "version": "1.0.0",
   "description": "Three ERC-20 approve-transfer patterns: Permit (EIP-2612), ERC1363, and EIP-7702 EOA delegation",
   "main": "index.js",
@@ -14,27 +14,25 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cladjules/evm-experiment-approve-send.git"
+    "url": "git+https://github.com/cladjules/evm-experiment-approve-transfer.git"
   },
   "author": "",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/cladjules/evm-experiment-approve-send/issues"
+    "url": "https://github.com/cladjules/evm-experiment-approve-transfer/issues"
   },
-  "homepage": "https://github.com/cladjules/evm-experiment-approve-send#readme",
+  "homepage": "https://github.com/cladjules/evm-experiment-approve-transfer#readme",
   "devDependencies": {
-    "@chainlink/contracts": "^1.5.0",
-    "@chainlink/functions-toolkit": "^0.3.2",
-    "@nomicfoundation/hardhat-ignition": "^3.0.3",
-    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.0",
-    "@nomicfoundation/hardhat-verify": "^3.0.3",
+    "@nomicfoundation/hardhat-ignition": "^3.0.6",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.1",
+    "@nomicfoundation/hardhat-verify": "^3.0.8",
     "@openzeppelin/contracts": "^5.4.0",
-    "@types/node": "^22.18.10",
+    "@types/node": "^25.0.3",
     "dotenv": "^17.2.3",
-    "forge-std": "github:foundry-rs/forge-std#v1.9.4",
-    "hardhat": "^3.0.7",
-    "typescript": "~5.8.0",
-    "viem": "^2.38.1"
+    "forge-std": "github:foundry-rs/forge-std#v1.12.0",
+    "hardhat": "^3.1.0",
+    "typescript": "~5.9.3",
+    "viem": "^2.43.2"
   },
   "type": "module"
 }
