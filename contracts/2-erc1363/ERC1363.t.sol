@@ -6,7 +6,7 @@ import "./ERC1363.sol";
 import "./StakingVault.sol";
 
 contract ERC1363Test is Test {
-    ERC1363 public token;
+    ERC1363Token public token;
     StakingVault public vault;
 
     address public owner;
@@ -26,7 +26,7 @@ contract ERC1363Test is Test {
         user1 = makeAddr("user1");
         user2 = makeAddr("user2");
 
-        token = new ERC1363("Stakable Token", "STK", 1_000_000 ether);
+        token = new ERC1363Token("Stakable Token", "STK", 1_000_000 ether);
         vault = new StakingVault();
     }
 

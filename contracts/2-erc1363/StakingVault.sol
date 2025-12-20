@@ -2,7 +2,8 @@
 pragma solidity ^0.8.28;
 
 import "../Vault.sol";
-import "./interfaces/IERC1363.sol";
+import "@openzeppelin/contracts/interfaces/IERC1363Receiver.sol";
+import "@openzeppelin/contracts/interfaces/IERC1363Spender.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**

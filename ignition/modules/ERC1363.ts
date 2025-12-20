@@ -11,7 +11,11 @@ export default buildModule("ERC1363Module", (m) => {
   const initialSupply = m.getParameter("initialSupply", parseEther("1000000"));
 
   // Deploy the ERC1363 token
-  const erc1363Token = m.contract("ERC1363", [name, symbol, initialSupply]);
+  const erc1363Token = m.contract("ERC1363Token", [
+    name,
+    symbol,
+    initialSupply,
+  ]);
 
   // Deploy StakingVault for demonstrating one-transaction staking
   const stakingVault = m.contract("StakingVault");

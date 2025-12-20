@@ -14,9 +14,7 @@ contracts/
 ├── 2-erc1363/            # Pattern 2: Payable tokens
 │   ├── ERC1363.sol
 │   ├── ERC1363.t.sol
-│   ├── StakingVault.sol
-│   └── interfaces/
-│       └── IERC1363.sol
+│   └── StakingVault.sol
 ├── 3-eip7702/            # Pattern 3: EIP-7702 EOA Delegation ⭐
 │   ├── BatchExecutor.sol      # Delegation target for batch execution
 │   ├── BatchExecutor.t.sol    # Solidity tests
@@ -76,11 +74,15 @@ await vault.deposit(tokenAddress, amount);
 
 ```solidity
 // File: contracts/2-erc1363/ERC1363.sol
+// Uses OpenZeppelin's ERC1363 implementation (v5.1.0+)
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC1363.sol";
 ```
 
 - ✅ Perfect for payment systems
 - ✅ Automatic receiver notification
 - ✅ Pass custom data with transfers
+- ✅ Uses OpenZeppelin's audited implementation (available since v5.1.0)
+- ✅ Includes ERC165 interface detection support
 - ❌ Requires token modification
 
 **Example Usage:**
@@ -375,11 +377,9 @@ ignition/modules/
 
 ```
 contracts/2-erc1363/
-├── ERC1363.sol              # Payable token with callbacks
-├── StakingVault.sol         # Example staking using callbacks
-├── ERC1363.t.sol            # Solidity tests
-└── interfaces/
-    └── IERC1363.sol         # Interface definitions
+├── ERC1363.sol              # ERC1363Token using OpenZeppelin's implementation
+├── StakingVault.sol         # Example staking vault with ERC1363 callbacks
+└── ERC1363.t.sol            # Solidity tests
 
 test/2-erc1363/
 └── ERC1363.test.ts          # TypeScript tests
@@ -387,6 +387,13 @@ test/2-erc1363/
 ignition/modules/
 └── ERC1363.ts               # Deployment module
 ```
+
+**Note:** This implementation uses OpenZeppelin's audited ERC1363 extension (available since v5.1.0), which provides:
+
+- `transferAndCall` and `transferFromAndCall` for receiver callbacks
+- `approveAndCall` for spender callbacks
+- ERC165 interface detection
+- `IERC1363Receiver` and `IERC1363Spender` interfaces from `@openzeppelin/contracts/interfaces/`
 
 ### Pattern 3: EIP-7702 (EOA Delegation) ⭐
 

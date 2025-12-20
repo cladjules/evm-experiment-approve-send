@@ -9,7 +9,7 @@ describe("ERC1363", async function () {
   const setUp = async function () {
     const [owner, user1, user2] = await viem.getWalletClients();
 
-    const erc1363Token = await viem.deployContract("ERC1363", [
+    const erc1363Token = await viem.deployContract("ERC1363Token", [
       "Stakable Token",
       "STK",
       parseEther("1000000"),
@@ -34,7 +34,7 @@ describe("ERC1363", async function () {
     const stakeAmount = parseEther("100");
 
     const erc1363TokenAsUser1 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user1 } }
     );
@@ -70,7 +70,7 @@ describe("ERC1363", async function () {
     const stakeAmount = parseEther("200");
 
     const erc1363TokenAsUser1 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user1 } }
     );
@@ -96,7 +96,7 @@ describe("ERC1363", async function () {
     const stakeAmount = parseEther("300");
 
     const erc1363TokenAsUser1 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user1 } }
     );
@@ -146,13 +146,13 @@ describe("ERC1363", async function () {
     const stake2 = parseEther("200");
 
     const erc1363TokenAsUser1 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user1 } }
     );
 
     const erc1363TokenAsUser2 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user2 } }
     );
@@ -196,7 +196,7 @@ describe("ERC1363", async function () {
     const unstakeAmount = parseEther("200");
 
     const erc1363TokenAsUser1 = await viem.getContractAt(
-      "ERC1363",
+      "ERC1363Token",
       erc1363Token.address,
       { client: { wallet: user1 } }
     );
