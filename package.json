@@ -1,0 +1,40 @@
+{
+  "name": "evm-experiment-approve-send",
+  "version": "1.0.0",
+  "description": "Three ERC-20 approve-transfer patterns: Permit (EIP-2612), ERC1363, and EIP-7702 EOA delegation",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx hardhat test",
+    "deploy:permit": "npx hardhat ignition deploy ignition/modules/PermitERC20.ts --network sepolia --verify",
+    "deploy:erc1363": "npx hardhat ignition deploy ignition/modules/ERC1363.ts --network sepolia --verify",
+    "deploy:eip7702": "npx hardhat ignition deploy ignition/modules/BatchExecutor.ts --network sepolia --verify",
+    "test:7702": "npx hardhat run scripts/execute-7702-batch.ts --network sepolia",
+    "withdraw:7702": "npx hardhat run scripts/withdraw-from-vault.ts --network sepolia",
+    "verify": "npx hardhat ignition verify chain-11155111"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cladjules/evm-experiment-approve-send.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/cladjules/evm-experiment-approve-send/issues"
+  },
+  "homepage": "https://github.com/cladjules/evm-experiment-approve-send#readme",
+  "devDependencies": {
+    "@chainlink/contracts": "^1.5.0",
+    "@chainlink/functions-toolkit": "^0.3.2",
+    "@nomicfoundation/hardhat-ignition": "^3.0.3",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.0",
+    "@nomicfoundation/hardhat-verify": "^3.0.3",
+    "@openzeppelin/contracts": "^5.4.0",
+    "@types/node": "^22.18.10",
+    "dotenv": "^17.2.3",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.4",
+    "hardhat": "^3.0.7",
+    "typescript": "~5.8.0",
+    "viem": "^2.38.1"
+  },
+  "type": "module"
+}
