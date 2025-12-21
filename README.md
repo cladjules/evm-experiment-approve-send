@@ -298,13 +298,28 @@ This uses **real EIP-7702** with authorization delegation! The script will:
 2. Sign an authorization to delegate your EOA code to BatchExecutor
 3. Execute approve + deposit atomically in one transaction
 4. Your EOA calls executeBatch on ITSELF (with delegated code)
-5. Keep your existing EOA address - no migration needed!
+5. Revoke delegation automatically - leave EOA clean
+6. Keep your existing EOA address - no migration needed!
 
 **Step 3: Withdraw from Vault**
 
 ```bash
 npm run withdraw:7702
 ```
+
+Withdraws tokens from the vault back to your EOA. Also demonstrates the delegation lifecycle:
+
+- Creates delegation if needed
+- Executes withdrawal
+- Revokes delegation when complete
+
+**Step 4: Revoke Delegation (Optional)**
+
+```bash
+npm run revoke:7702
+```
+
+Manually revoke any active EIP-7702 delegation to restore your EOA to normal state. Note: All scripts automatically revoke delegation after completing their operations, so this is typically only needed for manual cleanup.
 
 #### View Deployed Addresses
 
@@ -408,8 +423,10 @@ test/3-eip7702/
 └── BatchExecutor.test.ts    # TypeScript tests demonstrating the concept
 
 scripts/
+├── eip7702-utils.ts         # Shared utilities for EIP-7702 operations
 ├── execute-7702-batch.ts    # Execute approve + deposit batch
-└── withdraw-from-vault.ts   # Withdraw from vault
+├── withdraw-from-vault.ts   # Withdraw from vault
+└── revoke-7702-delegation.ts # Manually revoke delegation
 
 ignition/modules/
 └── BatchExecutor.ts         # Deployment module (BatchExecutor + Vault + Token)
@@ -468,29 +485,46 @@ All patterns have comprehensive test coverage with TypeScript (Hardhat) tests:
 - ✅ No migration risk - keep existing EOA address
 - ✅ Live on Sepolia - ready for testing
 - ✅ Simple security model - no additional infrastructure
+- ✅ Scripts automatically revoke delegation after operations
+- ⚠️ Delegation indicator may persist on Sepolia Etherscan (testnet behavior)
 
 ---
 
 ## 🚀 NPM Scripts
 
-### Available Commands
+### Build & Test
 
 ```bash
 # Run all tests (Solidity + TypeScript)
 npm test
+```
 
-# Deploy patterns to Sepolia (with auto-verification)
+### Deploy to Sepolia
+
+```bash
 npm run deploy:permit      # Pattern 1: Permit
 npm run deploy:erc1363     # Pattern 2: ERC1363
 npm run deploy:eip7702     # Pattern 3: EIP-7702 (Recommended)
+npm run verify             # Verify contracts on Etherscan
+```
 
-# Test EIP-7702 on Sepolia
+### EIP-7702 Scripts (Sepolia)
+
+```bash
 npm run test:7702          # Execute approve + deposit batch
 npm run withdraw:7702      # Withdraw from vault
-
-# Verify contracts
-npm run verify
+npm run revoke:7702        # Manually revoke delegation (optional)
 ```
+
+**EIP-7702 Delegation Lifecycle:**
+
+Each script manages its own delegation lifecycle:
+
+1. **Delegate** → Sign authorization to delegate EOA code
+2. **Execute** → Perform operations with delegated code
+3. **Revoke** → Restore EOA to normal state
+
+All scripts automatically revoke delegation after completing their operations, leaving your EOA clean.
 
 ---
 

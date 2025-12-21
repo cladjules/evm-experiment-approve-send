@@ -1,21 +1,28 @@
 import { network } from "hardhat";
-import {
-  parseEther,
-  encodeFunctionData,
-  formatEther,
-  createWalletClient,
-  http,
-} from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { parseEther, encodeFunctionData, formatEther } from "viem";
 import { sepolia } from "viem/chains";
-import { prepareAuthorization, signAuthorization } from "viem/experimental";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import "dotenv/config";
+import {
+  createEIP7702WalletClient,
+  delegateToContract,
+  revokeDelegation,
+} from "./eip7702-utils.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+/**
+ * Get chain object from chainId
+ */
+function getChainFromId(chainId: number) {
+  const chains: Record<number, typeof sepolia> = {
+    11155111: sepolia,
+  };
+  return chains[chainId] || sepolia;
+}
 
 /**
  * Script: Execute EIP-7702 Batch Approve + Deposit
@@ -94,14 +101,7 @@ async function main() {
   const publicClient = await viem.getPublicClient();
 
   // Create wallet client with private key for signAuthorization support
-  const account = privateKeyToAccount(`0x${process.env.TESTNET_PRIVATE_KEY}`);
-  const walletClient = createWalletClient({
-    account,
-    chain: sepolia,
-    transport: http(
-      `https://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`
-    ),
-  });
+  const { walletClient, account } = createEIP7702WalletClient();
 
   const userAddress = account.address;
 
@@ -175,28 +175,20 @@ async function main() {
   console.log("📤 Executing batch transaction...");
   console.log("⚡ Signing authorization and delegating code\n");
 
-  // Step 1: Get current account nonce and add 1
-  // EIP-7702: The authorization nonce must match the account's nonce AFTER the transaction increments it
-  const currentNonce = await publicClient.getTransactionCount({
-    address: userAddress,
-  });
-  const authNonce = currentNonce + 1;
-
-  // Step 2: Sign authorization to delegate to BatchExecutor
-  const prepared = await walletClient.prepareAuthorization({
+  // Sign authorization to delegate to BatchExecutor
+  const { authorization } = await delegateToContract(
+    walletClient,
     account,
-    contractAddress: BATCH_EXECUTOR_ADDRESS,
-    chainId: Number(chainId),
-    nonce: authNonce,
-  });
-
-  const authorization = await account.signAuthorization(prepared);
+    publicClient,
+    BATCH_EXECUTOR_ADDRESS,
+    Number(chainId)
+  );
 
   console.log("✅ Signed authorization:");
   console.log(`   Delegate to: ${BATCH_EXECUTOR_ADDRESS}`);
   console.log(`   Chain ID: ${chainId}`);
-  console.log(`   Nonce: ${authNonce} (account nonce ${currentNonce} + 1)`);
-  // Step 2: Prepare the executeBatch call
+
+  // Prepare the executeBatch call
   // Important: We call executeBatch on OUR OWN ADDRESS (userAddress)
   // because our EOA's code is now temporarily pointing to BatchExecutor
   const executeBatchData = encodeFunctionData({
@@ -211,9 +203,11 @@ async function main() {
 
   // Step 3: Send transaction with authorizationList
   const tx = await walletClient.sendTransaction({
-    to: userAddress, // Call our own address!
+    account,
+    to: userAddress,
     data: executeBatchData,
     authorizationList: [authorization],
+    chain: getChainFromId(Number(chainId)),
   });
 
   console.log("⏳ Waiting for confirmation...");
@@ -245,6 +239,9 @@ async function main() {
     console.log("❌ Unexpected balances!");
   }
 
+  // Revoke delegation to leave EOA clean
+  await revokeDelegation(walletClient, account, publicClient, Number(chainId));
+
   console.log("\n📚 About EIP-7702:");
   console.log("   ✅ You just used EIP-7702!");
   console.log(
@@ -254,12 +251,18 @@ async function main() {
   console.log("   3. Your EOA's code temporarily pointed to BatchExecutor");
   console.log("   4. You called executeBatch on YOUR OWN ADDRESS");
   console.log("   5. Operations executed atomically from your EOA context");
-  console.log("   6. Your address remains unchanged - no migration needed!");
+  console.log("   6. Delegation was revoked - EOA is clean again!");
+  console.log("\n   ⚡ Pattern: Delegate → Execute → Revoke");
+  console.log("   - Each script manages its own delegation lifecycle");
+  console.log("   - Authorization created at start of operation");
+  console.log("   - Revocation sent after operation completes");
+  console.log("   - EOA left in clean state (no persistent code)");
   console.log("\n   Benefits:");
   console.log("   ✅ Works with any ERC-20 token (no modifications needed)");
   console.log("   ✅ Keep your existing EOA address");
   console.log("   ✅ No complex infrastructure needed");
   console.log("   ✅ Gas paid from your EOA's ETH balance");
+  console.log("   ✅ Clean state after each operation");
 }
 
 main()

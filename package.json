@@ -10,6 +10,7 @@
     "deploy:eip7702": "npx hardhat ignition deploy ignition/modules/BatchExecutor.ts --network sepolia --verify",
     "test:7702": "npx hardhat run scripts/execute-7702-batch.ts --network sepolia",
     "withdraw:7702": "npx hardhat run scripts/withdraw-from-vault.ts --network sepolia",
+    "revoke:7702": "npx hardhat run scripts/revoke-7702-delegation.ts --network sepolia",
     "verify": "npx hardhat ignition verify chain-11155111"
   },
   "repository": {
