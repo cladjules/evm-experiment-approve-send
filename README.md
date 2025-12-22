@@ -53,12 +53,14 @@ ignition/modules/         # Hardhat Ignition deployment scripts
 **Example Usage:**
 
 ```typescript
-// 1. User signs permit off-chain
-const signature = await user.signTypedData({
-  domain,
-  types: { Permit: [...] },
-  message: { owner, spender: vaultAddress, value, nonce, deadline }
-});
+// 1. User signs permit off-chain (gasless)
+const { v, r, s } = ethers.Signature.from(
+  await user.signTypedData({
+    domain,
+    types: { Permit: [...] },
+    message: { owner, spender: vaultAddress, value, nonce, deadline }
+  })
+);
 
 // 2. DApp submits permit + vault deposit in one transaction
 await token.permit(owner, vaultAddress, amount, deadline, v, r, s);
@@ -128,34 +130,44 @@ contract StakingVault is IERC1363Receiver {
 **Example Usage:**
 
 ```typescript
-// 1. EOA signs EIP-7702 authorization off-chain
-const authorization = {
-  chainId: 1,
-  address: batchExecutorAddress, // Delegation target
-  nonce: 0,
-};
+// 1. Sign authorization to delegate EOA code to BatchExecutor
+const { authorization } = await delegateToContract(
+  walletClient,
+  account,
+  publicClient,
+  batchExecutorAddress,
+  chainId
+);
 
-// 2. Submit transaction with authorization
-const tx = {
-  to: eoaAddress, // Call your own address!
-  data: encodeFunctionData({
-    abi: BatchExecutor.abi,
-    functionName: "executeBatch",
-    args: [
-      [tokenAddress, vaultAddress], // targets
-      [0, 0], // values
-      [approveCalldata, depositCalldata], // calldatas
-    ],
-  }),
-  authorizationList: [signedAuthorization],
-};
+// 2. Prepare batch execution data
+const executeBatchData = encodeFunctionData({
+  abi: batchExecutor.abi,
+  functionName: "executeBatch",
+  args: [
+    [tokenAddress, vaultAddress], // targets
+    [0n, 0n], // values
+    [approveCalldata, depositCalldata], // calldatas
+  ],
+});
 
-// 3. Transaction executes:
+// 3. Send transaction with authorization list
+const tx = await walletClient.sendTransaction({
+  account,
+  to: account.address, // Call your own EOA!
+  data: executeBatchData,
+  authorizationList: [authorization],
+  chain: sepolia,
+});
+
+// 4. What happens:
 // - EOA's code temporarily set to BatchExecutor
 // - executeBatch() runs with EOA as msg.sender
 // - token.approve() called from EOA
 // - vault.deposit() called from EOA (vault pulls tokens)
 // - All atomic - succeed or fail together
+
+// 5. Revoke delegation to restore EOA
+await revokeDelegation(walletClient, account, publicClient, chainId);
 ```
 
 **How It Works:**
@@ -550,7 +562,7 @@ All scripts automatically revoke delegation after completing their operations, l
 
 ### Articles & Tutorials
 
-- [Original Medium Article](https://medium.com/@cladjules/how-to-perform-approve-send-for-erc-20-tokens-in-one-flow-4be9b0c17bbe)
+- [Original Medium Article](https://medium.com/@cladjules/how-to-perform-approve-transfer-for-erc-20-tokens-in-one-flow-4be9b0c17bbe)
 
 ---
 
