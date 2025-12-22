@@ -4,6 +4,8 @@ This repository demonstrates **3 different patterns** to optimize ERC-20 token a
 
 Based on the article: [How to Perform Approve-Transfer for ERC-20 Tokens in One Flow](https://medium.com/@cladjules/how-to-perform-approve-send-for-erc-20-tokens-in-one-flow-4be9b0c17bbe)
 
+> ⚠️ **DISCLAIMER**: All contracts and scripts have been tested on **Sepolia testnet only**. None of the contracts have been professionally audited. **Use at your own risk.** Do not deploy to production without proper security audits and testing.
+
 ## 📁 Repository Structure
 
 ```
@@ -125,7 +127,7 @@ contract StakingVault is IERC1363Receiver {
 - ✅ Simple architecture - no EntryPoint, bundler, or complex infrastructure
 - ✅ Gas paid from EOA's existing ETH balance
 - ✅ Temporary delegation - revert to normal EOA anytime
-- ⚠️ Requires network support for EIP-7702 (coming in future Ethereum upgrades)
+- ✅ **Live on Sepolia** - ready to use now on supported networks
 
 **Example Usage:**
 
@@ -223,17 +225,15 @@ contract BatchExecutor {
 
 ### If you're building a dApp with EXISTING tokens:
 
-1. 🌟 **Wait for EIP-7702 (Pattern 3)** - Universal solution, works with any ERC-20, keeps EOA address
+1. 🌟 **Use EIP-7702 (Pattern 3) if your network supports it** - Universal solution, works with any ERC-20, keeps EOA address, live on Sepolia
 2. ✅ Use **Permit (Pattern 1)** for tokens that support it (USDC, DAI, etc.)
 3. ⚠️ Fallback to traditional approve + transfer for legacy tokens
 
-### For maximum compatibility NOW:
+### Recommendation:
 
-→ **Pattern 1 (Permit)** for supported tokens, with Pattern 2 (ERC1363) for new token deployments
-
-### For the FUTURE:
-
-→ **Pattern 3 (EIP-7702)** is the clear winner - works universally without token modifications or account migration
+→ **Pattern 3 (EIP-7702)** if your network supports it - works universally without token modifications or account migration  
+→ **Pattern 1 (Permit)** for supported tokens on networks without EIP-7702  
+→ **Pattern 2 (ERC1363)** for new token deployments with payment callbacks
 
 ---
 
@@ -469,12 +469,24 @@ All patterns have comprehensive test coverage with TypeScript (Hardhat) tests:
 
 ## 🔒 Security Considerations
 
+### ⚠️ IMPORTANT DISCLAIMERS
+
+- **Testing**: All contracts and scripts have been tested on **Sepolia testnet only**
+- **Audits**: **None of the contracts have been professionally audited**
+- **Purpose**: These are **educational implementations** for demonstration purposes
+- **Production Use**: **DO NOT deploy to production without:**
+  - Comprehensive security audits from reputable firms
+  - Extensive testing on testnets and mainnet forks
+  - Additional security hardening and edge case coverage
+  - Understanding all risks and implications
+
 ### All Patterns
 
 - ✅ Comprehensive test coverage
 - ✅ Based on OpenZeppelin contracts v5.4.0
 - ✅ Reentrancy protection where needed
-- ⚠️ Educational implementations - audit before production use
+- ⚠️ **Educational implementations - audit before production use**
+- ⚠️ **Use at your own risk**
 
 ### Pattern-Specific Notes
 
@@ -583,5 +595,5 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 **⚡ Quick Summary:**
 
 For **new tokens**: Use Permit (Pattern 1) + optional ERC1363 (Pattern 2)  
-For **existing tokens**: Wait for EIP-7702 (Pattern 3) - the future of EOA batching!  
-For **now with existing tokens**: Use Permit where supported, traditional approve+transfer otherwise
+For **existing tokens on supported networks**: Use EIP-7702 (Pattern 3) - works with any ERC-20!  
+For **existing tokens on other networks**: Use Permit where supported, traditional approve+transfer otherwise
